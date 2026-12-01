@@ -3,9 +3,30 @@ import pytest
 from day01 import part1, part2
 
 EXAMPLE = """\
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
 """
 
-EXPECTED_PART1 = None
+EXPECTED_PART1 = 186276
 EXPECTED_PART2 = None
 
 
