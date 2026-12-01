@@ -1,0 +1,7 @@
+# Pusselinputs ska inte publiceras (Advent of Codes önskemål)
+input.txt
+input*.txt
+
+__pycache__/
+.pytest_cache/
+.venv/
