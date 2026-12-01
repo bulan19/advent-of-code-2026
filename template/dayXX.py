@@ -1,6 +1,5 @@
 """Advent of Code 2026, dag {DAY}: https://adventofcode.com/2026/day/{DAY_INT}"""
 
-
 from aoc import run
 
 
