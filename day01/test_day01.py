@@ -27,7 +27,7 @@ EXAMPLE = """\
 """
 
 EXPECTED_PART1 = 186276
-EXPECTED_PART2 = None
+EXPECTED_PART2 = 193050
 
 
 @pytest.mark.skipif(EXPECTED_PART1 is None, reason="fyll i exempel och förväntat svar")

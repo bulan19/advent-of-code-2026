@@ -16,8 +16,9 @@ def part1(data: str) -> int:
 
 
 def part2(data: str) -> int:
-    lines = parse(data)
-    raise NotImplementedError
+    counts = Counter(parse(data))
+    least = sorted(counts, key=counts.__getitem__)[:3]
+    return prod(least)
 
 
 if __name__ == "__main__":
