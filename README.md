@@ -16,9 +16,11 @@ Det skapar `day01/` med:
 
 ## Köra
 
+Kör från repots rot, så att den gemensamma modulen `aoc.py` hittas.
+
 ```bash
-python day01/day01.py            # kör mot day01/input.txt
-python day01/day01.py annan.txt  # valfri inputfil
+python -m day01.day01            # kör mot day01/input.txt
+python -m day01.day01 annan.txt  # valfri inputfil
 pytest                           # alla tester
 pytest day01                     # en dag
 ```

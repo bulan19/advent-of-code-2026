@@ -8,4 +8,5 @@ dev = ["pytest"]
 
 [tool.pytest.ini_options]
 testpaths = ["."]
+pythonpath = ["."]
 norecursedirs = ["template", ".venv", ".git"]

@@ -1,9 +1,9 @@
 """Advent of Code 2026, dag 01: https://adventofcode.com/2026/day/1"""
 
-import sys
 from collections import Counter
 from math import prod
-from pathlib import Path
+
+from aoc import run
 
 
 def parse(data: str) -> list[int]:
@@ -22,7 +22,4 @@ def part2(data: str) -> int:
 
 
 if __name__ == "__main__":
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("input.txt")
-    data = path.read_text()
-    print("Del 1:", part1(data))
-    print("Del 2:", part2(data))
+    run(__file__, part1, part2)
