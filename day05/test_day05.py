@@ -1,6 +1,6 @@
 import pytest
 
-from day05 import make_button, part1, reachable, parse
+from day05 import make_button, part1, part2, reachable, parse
 
 EXAMPLE = "[9] [*9] [/2] [1->9] [oct] [bksp]\n"
 
@@ -26,3 +26,6 @@ def test_reachable():
 
 def test_part1():
     assert part1(EXAMPLE) == 4268
+
+def test_part2():
+    assert part2(EXAMPLE) == 35332647
