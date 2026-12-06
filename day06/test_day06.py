@@ -1,0 +1,18 @@
+from day06 import part1, place
+
+EXAMPLE = """\
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+"""
+
+def test_part1():
+    assert part1(EXAMPLE) == "6"
+
+def test_part2_example():
+    anchors = {"1": (11, 20), "2": (10, 22), "3": (12, 20)}
+    assert place(EXAMPLE, anchors, "7") == (12, 22)
