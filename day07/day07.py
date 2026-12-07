@@ -15,7 +15,6 @@ Rule = tuple
 
 def parse(data: str) -> list[Rule]:
     """Regler: ("at", namn, x, y), ("offset", namn, dx, dy, från) eller ("between", namn, a, b).
-
     Samma plats kan beskrivas av flera regler."""
     rules = []
     for line in data.strip().splitlines():
@@ -105,9 +104,9 @@ def equation(rule: Rule) -> Row:
 
 def solve(rules: list[Rule], target: str) -> Point:
     """Lös alla regler tillsammans som ett linjärt ekvationssystem (Gauss-Jordan).
-
     Behövs när en plats bara bestäms av flera regler tillsammans, inte av
     någon enskild regel i taget."""
+
     pivots: dict[str, Row] = {}  # pivotvariabel -> rad där den har koefficient 1
     for rule in rules:
         row = equation(rule)
