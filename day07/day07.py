@@ -61,6 +61,72 @@ def locate(rules: list[Rule], target: str) -> Point:
         pending = still
     return known[target]
 
+class Row:
+    """En ekvation sum(k * plats) = (x, y). Regeln ger samma koefficienter för x och y."""
+
+    def __init__(self, coeffs: dict[str, Fraction], x: Fraction, y: Fraction) -> None:
+        self.coeffs = {v: c for v, c in coeffs.items() if c}
+        self.x = x
+        self.y = y
+
+    def eliminate(self, var: str, pivot: "Row") -> None:
+        """Ta bort var ur raden med hjälp av pivotraden (där var har koefficient 1)."""
+        k = self.coeffs.pop(var, 0)
+        if not k:
+            return
+        for v, c in pivot.coeffs.items():
+            if v != var:
+                self.coeffs[v] = self.coeffs.get(v, 0) - k * c
+                if not self.coeffs[v]:
+                    del self.coeffs[v]
+        self.x -= k * pivot.x
+        self.y -= k * pivot.y
+
+def equation(rule: Rule) -> Row:
+    coeffs: dict[str, Fraction] = {}
+
+    def add(name: str, k: int) -> None:
+        coeffs[name] = coeffs.get(name, Fraction(0)) + k
+
+    match rule:
+        case ("at", name, x, y):
+            add(name, 1)
+            return Row(coeffs, Fraction(x), Fraction(y))
+        case ("offset", name, dx, dy, src):
+            add(name, 1)
+            add(src, -1)
+            return Row(coeffs, Fraction(dx), Fraction(dy))
+        case ("between", name, a, b):
+            add(name, 2)
+            add(a, -1)
+            add(b, -1)
+            return Row(coeffs, Fraction(0), Fraction(0))
+    raise ValueError(rule)
+
+def solve(rules: list[Rule], target: str) -> Point:
+    """Lös alla regler tillsammans som ett linjärt ekvationssystem (Gauss-Jordan).
+
+    Behövs när en plats bara bestäms av flera regler tillsammans, inte av
+    någon enskild regel i taget."""
+    pivots: dict[str, Row] = {}  # pivotvariabel -> rad där den har koefficient 1
+    for rule in rules:
+        row = equation(rule)
+        for var, pivot in pivots.items():
+            row.eliminate(var, pivot)
+        if not row.coeffs:
+            if row.x or row.y:
+                raise ValueError(f"Regeln motsäger de andra: {rule}")
+            continue
+        var, k = next(iter(row.coeffs.items()))
+        row = Row({v: c / k for v, c in row.coeffs.items()}, row.x / k, row.y / k)
+        for other in pivots.values():
+            other.eliminate(var, row)
+        pivots[var] = row
+    row = pivots.get(target)
+    if row is None or set(row.coeffs) != {target}:
+        raise ValueError(f"{target} går inte att räkna ut")
+    return row.x, row.y
+
 def fmt(v: Fraction) -> str:
     return str(v.numerator) if v.denominator == 1 else str(float(v))
 
@@ -68,9 +134,9 @@ def part1(data: str) -> str:
     x, y = locate(parse(data), "SHOVEL")
     return f"{fmt(x)},{fmt(y)}"
 
-def part2(data: str) -> int:
-    rules = parse(data)
-    raise NotImplementedError
+def part2(data: str) -> str:
+    x, y = solve(parse(data), "X")
+    return f"{fmt(x)},{fmt(y)}"
 
 if __name__ == "__main__":
     run(__file__, part1, part2)
