@@ -9,7 +9,7 @@ Password length: 8
 """
 
 EXPECTED_PART1 = "dceacbed"
-EXPECTED_PART2 = None
+EXPECTED_PART2 = "edebcaac"
 
 # Strängen efter steg 11 i exemplet.
 AFTER_STEP_11 = "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc"

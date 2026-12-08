@@ -49,9 +49,11 @@ def password(seed: str, start: int, length: int) -> str:
 def part1(data: str) -> str:
     return password(*parse(data))
 
+PART2_OFFSET = 100_000_000_000_000
+
 def part2(data: str) -> str:
     seed, start, length = parse(data)
-    raise NotImplementedError
+    return password(seed, start + PART2_OFFSET, length)
 
 if __name__ == "__main__":
     run(__file__, part1, part2)
