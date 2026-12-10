@@ -130,8 +130,63 @@ def part1(data: str) -> int:
     return prod(solve_region(grid) for grid in parse(data))
 
 
+def broadcast_step(grid: list[str], state: tuple[Pos, ...], d: Pos) -> tuple[Pos, ...]:
+    """Flytta alla robotar ett steg i riktning d, om de kan.
+
+    Robotarna längst fram i rörelseriktningen flyttas först, så att ett led av
+    robotar kan följa efter varandra. En robot som blockeras stannar kvar.
+    """
+    dr, dc = d
+    order = sorted(range(len(state)), key=lambda i: -(state[i][0] * dr + state[i][1] * dc))
+    occupied = set(state)
+    new = list(state)
+    for i in order:
+        r, c = state[i]
+        t = (r + dr, c + dc)
+        if grid[t[0]][t[1]] != "#" and t not in occupied:
+            occupied.discard((r, c))
+            occupied.add(t)
+            new[i] = t
+    return tuple(new)
+
+
+def solve_broadcast(grid: list[str]) -> int:
+    """Minsta antal broadcast-instruktioner tills alla robotar står i skydd samtidigt.
+
+    A* över robotarnas gemensamma positioner. Heuristiken är det största
+    avståndet från någon robot till närmaste skydd: varje instruktion flyttar
+    varje robot högst ett steg, så den överskattar aldrig.
+    """
+    robots = [(r, c) for r, row in enumerate(grid) for c, ch in enumerate(row) if ch == "@"]
+    shelters = [(r, c) for r, row in enumerate(grid) for c, ch in enumerate(row) if ch == "S"]
+    nearest: dict[Pos, int] = {}
+    for s in shelters:
+        for p, dist in bfs(grid, s).items():
+            if dist < nearest.get(p, 1 << 30):
+                nearest[p] = dist
+
+    def h(state: tuple[Pos, ...]) -> int:
+        return max(nearest.get(p, 1 << 30) for p in state)
+
+    start = tuple(robots)
+    best = {start: 0}
+    heap = [(h(start), 0, start)]
+    while heap:
+        f, g, state = heapq.heappop(heap)
+        if g > best[state]:
+            continue
+        if f == g:  # h == 0: alla står i skydd (och aldrig två på samma ruta)
+            return g
+        for d in DIRS:
+            nxt = broadcast_step(grid, state, d)
+            if nxt != state and g + 1 < best.get(nxt, 1 << 30):
+                best[nxt] = g + 1
+                heapq.heappush(heap, (g + 1 + h(nxt), g + 1, nxt))
+    raise ValueError("ingen lösning")
+
+
 def part2(data: str) -> int:
-    raise NotImplementedError
+    return prod(solve_broadcast(grid) for grid in parse(data))
 
 
 if __name__ == "__main__":

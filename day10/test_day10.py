@@ -1,6 +1,6 @@
 import pytest
 
-from day10 import parse, part1, part2, solve_region
+from day10 import broadcast_step, parse, part1, part2, solve_broadcast, solve_region
 
 EXAMPLE = """\
 ###################
@@ -31,7 +31,7 @@ EXAMPLE = """\
 """
 
 EXPECTED_PART1 = 48384
-EXPECTED_PART2 = None
+EXPECTED_PART2 = 21 * 16 * 34
 
 # Robotarna står i fel ordning i en korridor, men eftersom de är utbytbara
 # behöver ingen gå förbi någon annan: 1 + 1 drag.
@@ -44,6 +44,18 @@ CORRIDOR = """\
 
 def test_regions():
     assert [solve_region(g) for g in parse(EXAMPLE)] == [28, 36, 48]
+
+
+def test_broadcast_regions():
+    assert [solve_broadcast(g) for g in parse(EXAMPLE)] == [21, 16, 34]
+
+
+def test_broadcast_train():
+    # Robotar i led följer efter varandra; den främsta blockeras av väggen.
+    grid = ["#####", "#@@.#", "#####"]
+    state = ((1, 1), (1, 2))
+    assert broadcast_step(grid, state, (0, 1)) == ((1, 2), (1, 3))
+    assert broadcast_step(grid, ((1, 2), (1, 3)), (0, 1)) == ((1, 2), (1, 3))
 
 
 def test_corridor():
