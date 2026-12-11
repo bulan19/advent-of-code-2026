@@ -1,6 +1,6 @@
 import pytest
 
-from day11 import execute, parse, part1, part2
+from day11 import ITEM, execute, parse, part1, part2, sources
 
 EXAMPLE = """\
 acc = acc + 48 if acc < 460
@@ -18,7 +18,7 @@ acc = acc + -359
 """
 
 EXPECTED_PART1 = 3545
-EXPECTED_PART2 = None
+EXPECTED_PART2 = 40
 
 
 def test_instructions():
@@ -36,3 +36,10 @@ def test_part1():
 @pytest.mark.skipif(EXPECTED_PART2 is None, reason="fyll i exempel och förväntat svar")
 def test_part2():
     assert part2(EXAMPLE) == EXPECTED_PART2
+
+
+def test_sources_match_brute_force():
+    prog = parse(EXAMPLE)
+    found = {v for lo, hi in sources(prog, ITEM) for v in range(lo, hi + 1)}
+    brute = {v for v in range(-10000, 10000) if execute(prog, v) == ITEM}
+    assert found == brute
