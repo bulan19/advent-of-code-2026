@@ -1,7 +1,8 @@
 """Advent of Code 2026, dag 12: https://adventofcode.com/2026/day/12
 
-Kartan är självlik: ett block på nivå L är ett 5x5-rutnät av block på nivå L-1,
-och nivå 0 är rummen i vardagsläge. Varje block har en mittdörr på varje sida,
+Kartan är självlik: ett block på nivå L är ett rutnät av block på nivå L-1,
+och nivå 0 är rummen i vardagsläge. Rutnäten är kvadratiska med udda sida
+(5 i exemplet, 19 i inputen). Varje block har en mittdörr på varje sida,
 och mittdörrarna hos två grannblock ligger alltid mitt emot varandra. Därför
 räcker det att för varje rumstyp och nivå hålla reda på:
 
@@ -10,8 +11,8 @@ räcker det att för varje rumstyp och nivå hålla reda på:
 - avståndet från varje mittdörr till valfri öppning på östra kanten,
 - kortaste vägen från västra kanten till östra kanten.
 
-Nästa nivå räknas fram med Dijkstra över 5x5 barnblock med fyra dörrar
-vardera. Svaret stämmer med brute force över hela kartan på nivå 1–4.
+Nästa nivå räknas fram med Dijkstra över barnblocken med fyra dörrar
+vardera. Svaret stämmer med brute force över hela kartan på de lägsta nivåerna.
 """
 
 import heapq
@@ -22,10 +23,6 @@ from aoc import run
 
 INF = float("inf")
 N, E, S, W = range(4)
-SIZE = 5
-MID = SIZE // 2
-# Dörrens position i ett 5x5-rutnät, per sida.
-DOORS = [(0, MID), (MID, SIZE - 1), (SIZE - 1, MID), (MID, 0)]
 # Steg ut genom en dörr: (dr, dc, dörren man kommer in genom hos grannen).
 EXIT = {N: (-1, 0, S), E: (0, 1, W), S: (1, 0, N), W: (0, -1, E)}
 
@@ -42,23 +39,33 @@ def parse(data: str) -> Rooms:
     return rooms
 
 
+def doors(size: int) -> list[tuple[int, int]]:
+    """Dörrens position i ett kvadratiskt rutnät, per sida (N, E, S, W)."""
+    mid = size // 2
+    return [(0, mid), (mid, size - 1), (size - 1, mid), (mid, 0)]
+
+
 def door_distances(grid: list[str]) -> list[list[float]]:
     """BFS inne i ett vardagsrum: avstånd mellan dess fyra dörrar."""
+    size = len(grid)
+    door_pos = doors(size)
     result = []
-    for start in DOORS:
+    for start in door_pos:
         dist = {start: 0}
         queue = deque([start])
         while queue:
             r, c = queue.popleft()
             for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
-                if 0 <= nr < SIZE and 0 <= nc < SIZE and grid[nr][nc] == "." and (nr, nc) not in dist:
+                if 0 <= nr < size and 0 <= nc < size and grid[nr][nc] == "." and (nr, nc) not in dist:
                     dist[nr, nc] = dist[r, c] + 1
                     queue.append((nr, nc))
-        result.append([dist.get(door, INF) for door in DOORS])
+        result.append([dist.get(door, INF) for door in door_pos])
     return result
 
 
 def shortest_path(rooms: Rooms, expansions: int, start: str = "T") -> int:
+    size = len(rooms[start][0])
+    door_pos = doors(size)
     # Nivå 0: rummen i vardagsläge, där varje sida bara har en öppning.
     mid = {k: door_distances(mundane) for k, (_, mundane) in rooms.items()}
     from_west = {k: mid[k][W][:] for k in rooms}
@@ -85,29 +92,29 @@ def shortest_path(rooms: Rooms, expansions: int, start: str = "T") -> int:
                             heapq.heappush(queue, (d + inner[t], r, c, t))
                     dr, dc, t = EXIT[s]
                     nr, nc = r + dr, c + dc
-                    if 0 <= nr < SIZE and 0 <= nc < SIZE and (nr, nc, t) not in dist:
+                    if 0 <= nr < size and 0 <= nc < size and (nr, nc, t) not in dist:
                         heapq.heappush(queue, (d + 1, nr, nc, t))
                 return dist
 
             def mid_doors(dist):
-                return [dist.get((*DOORS[b], b), INF) for b in range(4)]
+                return [dist.get((*door_pos[b], b), INF) for b in range(4)]
 
             def east_edge(dist):
                 return min(
-                    dist.get((r, SIZE - 1, s), INF) + to_east[grid[r][SIZE - 1]][s]
-                    for r in range(SIZE)
+                    dist.get((r, size - 1, s), INF) + to_east[grid[r][size - 1]][s]
+                    for r in range(size)
                     for s in range(4)
                 )
 
             new_mid[k], new_to_east[k] = [], []
             for a in range(4):
-                dist = dijkstra([(0, *DOORS[a], a)])
+                dist = dijkstra([(0, *door_pos[a], a)])
                 new_mid[k].append(mid_doors(dist))
                 new_to_east[k].append(east_edge(dist))
 
             dist = dijkstra(
                 (d, r, 0, s)
-                for r in range(SIZE)
+                for r in range(size)
                 for s, d in enumerate(from_west[grid[r][0]])
                 if d < INF
             )
