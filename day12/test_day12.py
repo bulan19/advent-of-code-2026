@@ -1,6 +1,6 @@
 import pytest
 
-from day12 import part1, part2
+from day12 import part1
 
 EXAMPLE = """\
 Room "T":
@@ -64,7 +64,6 @@ Room "2":
 """
 
 EXPECTED_PART1 = 19472200
-EXPECTED_PART2 = None
 
 
 @pytest.mark.parametrize(
@@ -75,7 +74,3 @@ def test_part1(expansions, expected):
     # Nivå 1–3 är kontrollerade med brute force över hela kartan.
     assert part1(EXAMPLE, expansions) == expected
 
-
-@pytest.mark.skipif(EXPECTED_PART2 is None, reason="fyll i exempel och förväntat svar")
-def test_part2():
-    assert part2(EXAMPLE) == EXPECTED_PART2

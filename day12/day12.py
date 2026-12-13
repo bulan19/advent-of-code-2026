@@ -129,9 +129,5 @@ def part1(data: str, expansions: int = 8) -> int:
     return shortest_path(parse(data), expansions)
 
 
-def part2(data: str) -> int:
-    raise NotImplementedError
-
-
 if __name__ == "__main__":
-    run(__file__, part1, part2)
+    run(__file__, part1)  # Del 2 är sista stjärnan och har ingen egen uppgift.
